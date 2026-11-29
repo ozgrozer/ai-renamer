@@ -289,3 +289,54 @@ test('watch mode with nested folders and a file gone before its turn', async t =
   assert.doesNotMatch(output, /doomed|🔴/)
   assert.deepEqual(await listFiles({ folder }), ['inner', 'slow-renamed.txt'])
 })
+
+test('local models answer without thinking unless --thinking', async t => {
+  const server = await startFakeServer({
+    answer: () => 'quick name',
+    lmStudio: [{ id: 'google/gemma-4-12b', type: 'vlm', state: 'loaded' }],
+    models: [
+      {
+        name: 'gemma4:12b',
+        capabilities: ['completion', 'vision', 'thinking']
+      },
+      { name: 'llava', capabilities: ['completion', 'vision'] }
+    ]
+  })
+  const { home, folder } = await setup({ t, server, name: 'thinking' })
+  await fs.writeFile(path.join(folder, 'a.txt'), 'hello')
+  const lastBody = ({ url }) =>
+    server.requests.filter(request => request.url === url).at(-1).body
+
+  // LM Studio is asked for no reasoning, until --thinking
+  const lmStudio = await runCli({
+    home,
+    args: [folder, '-p', 'lm-studio', '-u', server.baseURL, '-n']
+  })
+  assert.equal(lmStudio.code, 0, lmStudio.output)
+  assert.match(lmStudio.output, /Thinking: off/)
+  assert.equal(
+    lastBody({ url: '/v1/chat/completions' }).reasoning_effort,
+    'none'
+  )
+
+  const thinking = await runCli({ home, args: [folder, '--thinking', '-n'] })
+  assert.match(thinking.output, /Thinking: on/)
+  assert.equal(
+    lastBody({ url: '/v1/chat/completions' }).reasoning_effort,
+    undefined
+  )
+
+  // Ollama gets think false only for models that think
+  const ollama = await runCli({
+    home,
+    args: [folder, '-p', 'ollama', '-u', server.baseURL, '--no-thinking', '-n']
+  })
+  assert.match(ollama.output, /Model: gemma4:12b/)
+  assert.equal(lastBody({ url: '/api/generate' }).think, false)
+
+  await runCli({ home, args: [folder, '-m', 'llava', '-n'] })
+  assert.equal(lastBody({ url: '/api/generate' }).think, undefined)
+
+  await runCli({ home, args: [folder, '-m', 'gemma4:12b', '-n'] })
+  assert.equal(lastBody({ url: '/api/generate' }).think, false)
+})
