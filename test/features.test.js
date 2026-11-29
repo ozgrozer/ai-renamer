@@ -206,7 +206,7 @@ test('settings and templates are exported and imported', async t => {
       '-a',
       'sk-test',
       '-c',
-      'snakeCase',
+      'snake-case',
       '-l',
       'Turkish',
       '-t',
@@ -229,7 +229,7 @@ test('settings and templates are exported and imported', async t => {
   const file = JSON.parse(await fs.readFile(filePath, 'utf8'))
   assert.equal(file.app, 'ai-renamer')
   assert.equal(file.version, require('../package.json').version)
-  assert.equal(file.settings.case, 'snakeCase')
+  assert.equal(file.settings.case, 'snake-case')
   assert.equal(file.settings.template, 'dated')
   assert.equal(file.settings.providers.openai.apiKey, 'sk-test')
   assert.equal(file.settings.templates.dated.pattern, '{date}_{title}')

@@ -340,3 +340,38 @@ test('local models answer without thinking unless --thinking', async t => {
   await runCli({ home, args: [folder, '-m', 'gemma4:12b', '-n'] })
   assert.equal(lastBody({ url: '/api/generate' }).think, false)
 })
+
+test('case styles are shown and saved like kebab-case', async t => {
+  const server = await startFakeServer({ answer: () => 'beach day' })
+  const { home, folder } = await setup({ t, server, name: 'case-names' })
+  await fs.writeFile(path.join(folder, 'a.txt'), 'hello')
+
+  // The old way of writing it still works, it is saved the new way
+  const old = await runCli({
+    home,
+    args: [
+      folder,
+      '-u',
+      server.baseURL,
+      '-m',
+      'gemma3:4b',
+      '-c',
+      'snakeCase',
+      '-n'
+    ]
+  })
+  assert.equal(old.code, 0, old.output)
+  assert.match(old.output, /Case: snake-case/)
+  assert.match(old.output, /Would rename: a\.txt to beach_day\.txt/)
+  const config = JSON.parse(
+    await fs.readFile(path.join(home, '.ai-renamer', 'config.json'), 'utf8')
+  )
+  assert.equal(config.case, 'snake-case')
+
+  const wrong = await runCli({ home, args: [folder, '-c', 'path-case'] })
+  assert.equal(wrong.code, 1)
+  assert.match(
+    wrong.output,
+    /"path-case" is not a case style\. Use --case with one of: camel-case, capital-case/
+  )
+})

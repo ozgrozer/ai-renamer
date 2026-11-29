@@ -20,6 +20,7 @@ const { readFileMetadata } = require('../src/rename/plan-rename')
 const { readFileValues } = require('../src/naming/template-name')
 const { validateSettings } = require('../src/cli/validate-settings')
 const { checkName, renameFile } = require('../src/rename/rename-file')
+const { toCaseName, readCaseStyle } = require('../src/cli/case-styles')
 const { saveTemplate, deleteTemplate } = require('../src/cli/template-commands')
 
 const tempFolder = async ({ t, name }) => {
@@ -347,4 +348,14 @@ test('prompts with custom instructions and taken titles', () => {
     /Custom instructions \(these take priority over the rules above\):\nUse the name of the restaurant/
   )
   assert.match(prompt, /I want a different title than in: "2024-07-16_lunch"/)
+})
+
+test('case styles are written like kebab-case, the old way still works', () => {
+  assert.equal(readCaseStyle({ value: 'kebab-case' }), 'kebabCase')
+  assert.equal(readCaseStyle({ value: 'pascal-snake-case' }), 'pascalSnakeCase')
+  assert.equal(readCaseStyle({ value: 'snakeCase' }), 'snakeCase')
+  assert.equal(readCaseStyle({ value: ' Snake-Case ' }), 'snakeCase')
+  assert.equal(readCaseStyle({ value: 'path-case' }), null)
+  assert.equal(readCaseStyle({ value: undefined }), null)
+  assert.equal(toCaseName({ caseStyle: 'constantCase' }), 'constant-case')
 })
