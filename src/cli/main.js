@@ -2,6 +2,7 @@ const path = require('path')
 const fs = require('fs').promises
 
 const readOptions = require('./read-options')
+const applyPlan = require('../rename/apply-plan')
 const undoRenames = require('../rename/undo-renames')
 const renameFiles = require('../rename/rename-files')
 const collectFiles = require('../files/collect-files')
@@ -57,6 +58,11 @@ const main = async () => {
 
   if (run.undo !== undefined) {
     await undoRenames({ logPath: run.undo })
+    return
+  }
+
+  if (run.apply !== undefined) {
+    await applyPlan({ planPath: run.apply })
     return
   }
 

@@ -183,7 +183,10 @@ const readOptions = async () => {
   ].some(value => value !== undefined)
   const onlyCommand = !argv._.length && (argv.reset || isCommand)
   const needsSettings =
-    argv.undo === undefined && !argv.templates && !onlyCommand
+    argv.undo === undefined &&
+    argv.apply === undefined &&
+    !argv.templates &&
+    !onlyCommand
   const error = needsSettings ? validateSettings({ settings }) : null
   if (error) exitWithMessage({ message: error })
 
@@ -206,6 +209,7 @@ const readOptions = async () => {
       patterns,
       onlyCommand,
       undo: argv.undo,
+      apply: argv.apply,
       reset: argv.reset,
       watch: argv.watch,
       dryRun: argv.dryRun,

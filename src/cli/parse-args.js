@@ -146,6 +146,11 @@ const parseArgs = () =>
       type: 'boolean',
       description: 'Ask before each rename'
     })
+    .option('apply', {
+      type: 'string',
+      description:
+        'Rename the files to the names of the last --dry-run, or of a plan file, without asking the AI again'
+    })
     .option('undo', {
       type: 'string',
       description: 'Undo the last run, or the run of a log file'
@@ -183,6 +188,7 @@ const parseArgs = () =>
       'Rename screenshots, asking before each one'
     )
     .example('$0 ~/Downloads --watch', 'Rename new downloads as they come')
+    .example('$0 --apply', 'Rename the files to the names of the last dry run')
     .example('$0 --undo', 'Put back the names of the last run')
     .alias('help', 'h')
     .version(version)
