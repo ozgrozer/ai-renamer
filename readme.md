@@ -40,6 +40,8 @@ Photos also send their date, camera and lens to the AI (never the place they wer
 
 ## Install
 
+> **Upgrading from version 1?** Version 2 needs Node.js 22.13 or newer, check yours with `node -v`. Version 1 ran on older Node.js versions, so if you can't update Node.js yet, keep using it with `npx ai-renamer@1 /path`. The first run of version 2 moves your saved settings from `~/ai-renamer.json` to `~/.ai-renamer/config.json`, so version 1 starts without them after that.
+
 You need [Node.js](https://nodejs.org) 22.13 or newer, and one of these:
 
 - [Ollama](https://ollama.com/download) or [LM Studio](https://lmstudio.ai/) with a model. Pick a vision model (like `gemma3`, `qwen2.5vl` or `llava`) to rename images and videos too

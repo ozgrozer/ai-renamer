@@ -9,6 +9,7 @@ const matchPattern = require('../src/files/match-pattern')
 const { checkPatterns } = require('../src/files/match-pattern')
 const readModelError = require('../src/models/read-model-error')
 const { validateSettings } = require('../src/cli/validate-settings')
+const readNodeVersionMessage = require('../src/cli/check-node-version')
 const { buildApiURL, buildOllamaURL } = require('../src/models/providers')
 const {
   addNumber,
@@ -262,4 +263,21 @@ test('checkName and numbers for taken names (issue #14)', async () => {
     })
   )
   await fs.rm(folder, { recursive: true })
+})
+
+test('old Node.js versions are told to update', () => {
+  const minimum = require('../package.json').engines.node.replace('>=', '')
+  assert.match(
+    readNodeVersionMessage({ version: '20.19.5' }),
+    new RegExp(`needs Node.js ${minimum} or newer, you have 20.19.5`)
+  )
+  assert.match(
+    readNodeVersionMessage({ version: '8.17.0' }),
+    /npx ai-renamer@1/
+  )
+  assert.ok(readNodeVersionMessage({ version: '22.7.0' }))
+  assert.equal(readNodeVersionMessage({ version: minimum }), null)
+  assert.equal(readNodeVersionMessage({ version: '22.14.0' }), null)
+  assert.equal(readNodeVersionMessage({ version: '24.11.1' }), null)
+  assert.equal(readNodeVersionMessage({ version: 'v26.0.0' }), null)
 })
