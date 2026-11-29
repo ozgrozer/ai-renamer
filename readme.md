@@ -91,6 +91,16 @@ npx ai-renamer ~/Downloads --dry-run
 npx ai-renamer ~/Downloads --confirm
 ```
 
+A dry run saves the names it shows in `~/.ai-renamer/plans`. When you like them, `--apply` renames the files to exactly those names, without asking the AI again. A file is skipped when it is gone or its new name is taken by then.
+
+```bash
+npx ai-renamer ~/Downloads --dry-run
+npx ai-renamer --apply
+
+# or the names of a plan file
+npx ai-renamer --apply ~/.ai-renamer/plans/2026-11-29_14-03-22.csv
+```
+
 Every run saves the old and new names in a csv file in `~/.ai-renamer/logs`. To put the names of the last run back:
 
 ```bash
@@ -420,6 +430,9 @@ Options:
   -n, --dry-run                 Show the new names without renaming anything
                                                                        [boolean]
       --confirm                 Ask before each rename                 [boolean]
+      --apply                   Rename the files to the names of the last
+                                --dry-run, or of a plan file, without asking the
+                                AI again                                [string]
       --undo                    Undo the last run, or the run of a log file
                                                                         [string]
   -v, --verbose                 Show the answer of the AI and how long it took
@@ -441,6 +454,8 @@ Examples:
   ai-renamer . -g "Screenshot*" --confirm   Rename screenshots, asking before
                                             each one
   ai-renamer ~/Downloads --watch            Rename new downloads as they come
+  ai-renamer --apply                        Rename the files to the names of the
+                                            last dry run
   ai-renamer --undo                         Put back the names of the last run
 ```
 
