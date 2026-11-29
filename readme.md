@@ -298,7 +298,7 @@ A file is renamed once it has stopped growing, so downloads are renamed when the
 
 ```bash
 # The case style, the length and the language of the names
-npx ai-renamer /path --case=snakeCase --chars=30 --language=Turkish
+npx ai-renamer /path --case=snake-case --chars=30 --language=Turkish
 
 # Extra instructions for the AI
 npx ai-renamer /path --custom-prompt="Start with the name of the person in the photo"
@@ -315,21 +315,21 @@ In a terminal, a progress bar under the files shows how many are done and the ti
 
 When a new name is taken by another file, the AI is asked for a different one, then a number is added like `beach-sunset-2.jpg`. A file the AI gives the same name again is left alone, it is not renamed to `beach-sunset-2.jpg`.
 
-Case styles, done with the [change-case](https://github.com/blakeembrey/change-case) library:
+Case styles, done with the [change-case](https://github.com/blakeembrey/change-case) library. Before 2.0 they were written like `kebabCase`, that still works:
 
 ```bash
 # value: result
-camelCase: twoWords
-capitalCase: Two Words
-constantCase: TWO_WORDS
-dotCase: two.words
-kebabCase: two-words
-noCase: two words
-pascalCase: TwoWords
-pascalSnakeCase: Two_Words
-sentenceCase: Two words
-snakeCase: two_words
-trainCase: Two-Words
+camel-case: twoWords
+capital-case: Two Words
+constant-case: TWO_WORDS
+dot-case: two.words
+kebab-case: two-words
+no-case: two words
+pascal-case: TwoWords
+pascal-snake-case: Two_Words
+sentence-case: Two words
+snake-case: two_words
+train-case: Two-Words
 ```
 
 ## Saved settings
@@ -376,10 +376,11 @@ Options:
                                 gpt-4o-mini. Picked for you when not set[string]
   -f, --frames                  How many frames of a video the AI sees, 1 to 9
                                 (default 4)                             [number]
-  -c, --case                    The case style: camelCase, capitalCase,
-                                constantCase, dotCase, kebabCase, noCase,
-                                pascalCase, pascalSnakeCase, sentenceCase,
-                                snakeCase, trainCase (default kebabCase)[string]
+  -c, --case                    The case style: camel-case, capital-case,
+                                constant-case, dot-case, kebab-case, no-case,
+                                pascal-case, pascal-snake-case, sentence-case,
+                                snake-case, train-case (default kebab-case)
+                                                                        [string]
   -x, --chars                   The most characters in a new name (default 20,
                                 or 60 with a template)                  [number]
   -l, --language                The language of the names, like English or
