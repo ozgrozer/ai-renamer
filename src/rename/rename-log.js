@@ -44,12 +44,15 @@ const parseCsv = ({ text }) => {
   return rows
 }
 
-// A new file named by the time, like 2026-11-29_14-03-22.csv
-const createLogPath = async () => {
-  const name = moment().format('YYYY-MM-DD_HH-mm-ss')
+// A new file named by the time, like 2026-11-29_14-03-22.csv, with _2 when a
+// run in the same second has that name. The tests give their own folder and name
+const createLogPath = async ({
+  folder = logsFolder,
+  name = moment().format('YYYY-MM-DD_HH-mm-ss')
+} = {}) => {
   for (let number = 1; ; number++) {
     const logPath = path.join(
-      logsFolder,
+      folder,
       `${name}${number > 1 ? `_${number}` : ''}.csv`
     )
     const taken = await fs.access(logPath).then(
@@ -110,6 +113,7 @@ module.exports = {
   parseCsv,
   logsFolder,
   markUndone,
+  createLogPath,
   findLatestLog,
   createRenameLog
 }
