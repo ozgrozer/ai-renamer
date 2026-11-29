@@ -10,16 +10,24 @@ const cliPath = path.join(__dirname, '..', '..', 'src', 'index.js')
 const makeTempFolder = ({ name }) =>
   fs.mkdtemp(path.join(os.tmpdir(), `ai-renamer-${name}-`))
 
-const runCli = ({ args, home, cwd, input, env = {} }) =>
+// Only what the CLI needs, so the tests never read the real settings. The
+// coverage folder of node --experimental-test-coverage is passed on, so the
+// runs of the CLI count too
+const readBaseEnv = ({ home }) => ({
+  HOME: home,
+  USERPROFILE: home,
+  PATH: process.env.PATH,
+  ...(process.env.NODE_V8_COVERAGE && {
+    NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE
+  })
+})
+
+// nodeArgs go to node before the CLI, like -r to load a file first
+const runCli = ({ args, home, cwd, input, env = {}, nodeArgs = [] }) =>
   new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [cliPath, ...args], {
+    const child = spawn(process.execPath, [...nodeArgs, cliPath, ...args], {
       cwd: cwd || home,
-      env: {
-        HOME: home,
-        USERPROFILE: home,
-        PATH: process.env.PATH,
-        ...env
-      }
+      env: { ...readBaseEnv({ home }), ...env }
     })
 
     let output = ''
@@ -33,13 +41,15 @@ const runCli = ({ args, home, cwd, input, env = {} }) =>
   })
 
 /*
-  Starts the CLI and keeps it running, for --watch. waitFor resolves when
-  the output matches, stop sends Ctrl+C and resolves with the exit code
+  Starts the CLI and keeps it running, for --watch and --confirm. waitFor
+  resolves when the output matches, write types into the CLI, stop sends
+  Ctrl+C and done waits for the CLI to end. Both resolve with the exit
+  code and the output
 */
 const startCli = ({ args, home, cwd, env = {} }) => {
   const child = spawn(process.execPath, [cliPath, ...args], {
     cwd: cwd || home,
-    env: { HOME: home, USERPROFILE: home, PATH: process.env.PATH, ...env }
+    env: { ...readBaseEnv({ home }), ...env }
   })
   let output = ''
   const listeners = new Set()
@@ -76,7 +86,15 @@ const startCli = ({ args, home, cwd, env = {} }) => {
     return closed
   }
 
-  return { stop, waitFor, getOutput: () => output }
+  const write = ({ text }) => child.stdin.write(text)
+
+  return {
+    stop,
+    write,
+    waitFor,
+    done: () => closed,
+    getOutput: () => output
+  }
 }
 
 module.exports = { runCli, startCli, makeTempFolder }
