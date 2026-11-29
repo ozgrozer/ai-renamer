@@ -176,6 +176,10 @@ npx ai-renamer /path --provider=custom --base-url=https://api.groq.com/openai/v1
 
 The API keys can also come from the `OPENAI_API_KEY`, `OPENROUTER_API_KEY` and `GEMINI_API_KEY` environment variables.
 
+### Models that think
+
+Some local models, like gemma4 and qwen3, think step by step before they answer. Naming a file doesn't need that, and without it they answer many times faster (in a test with gemma-4-12b in LM Studio, 0.8 instead of 13 seconds). So ai-renamer asks LM Studio and Ollama to skip the thinking. To let them think, add `--thinking`, and `--no-thinking` turns it off again.
+
 If Ollama or LM Studio uses another port, give its base URL:
 
 ```bash
@@ -392,6 +396,9 @@ Options:
                                 like --template <name>                  [string]
       --delete-template         Delete a saved template                 [string]
       --templates               List the saved templates               [boolean]
+      --thinking                Let local models that think before they answer,
+                                like gemma4, do so. It is off, as naming is
+                                faster without it                      [boolean]
       --source                  What a name is based on: both, content, filename
                                 (default both, the content and the original
                                 filename)                               [string]
