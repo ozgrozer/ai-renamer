@@ -6,6 +6,9 @@
   "bin": {
     "ai-renamer": "./src/index.js"
   },
+  "files": [
+    "src"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },
