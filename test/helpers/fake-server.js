@@ -20,9 +20,16 @@ const readBody = ({ request }) =>
 const readOriginalName = ({ prompt }) =>
   prompt.match(/Original filename[^\n]*\n"([^"]+)"/)?.[1] || 'file'
 
+/*
+  lmStudio lists LM Studio's models with their type and state at
+  /api/v0/models, without it that path is missing like on old versions.
+  failures are the statuses the next model requests get, like [429]
+*/
 const startFakeServer = async ({
   answer,
+  lmStudio,
   status = 200,
+  failures = [],
   transcribe = () => 'Hello and welcome',
   models = [{ name: 'gemma3:4b', capabilities: ['completion', 'vision'] }]
 }) => {
@@ -43,6 +50,20 @@ const startFakeServer = async ({
         code: status,
         data: { error: { message: 'Something went wrong' } }
       })
+    }
+
+    const isModelRequest = ['/api/generate', '/v1/chat/completions'].includes(
+      url
+    )
+    if (isModelRequest && failures.length) {
+      return send({
+        code: failures.shift(),
+        data: { error: { message: 'Too many requests' } }
+      })
+    }
+
+    if (url === '/api/v0/models' && lmStudio) {
+      return send({ data: { data: lmStudio } })
     }
 
     if (url === '/api/tags') {
