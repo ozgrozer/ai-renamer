@@ -99,6 +99,11 @@ const parseArgs = () =>
       type: 'boolean',
       description: 'List the saved templates'
     })
+    .option('thinking', {
+      type: 'boolean',
+      description:
+        'Let local models that think before they answer, like gemma4, do so. It is off, as naming is faster without it'
+    })
     .option('source', {
       type: 'string',
       description: `What a name is based on: ${sources.join(

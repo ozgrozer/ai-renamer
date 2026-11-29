@@ -17,6 +17,7 @@ const settingTypes = {
   source: 'string',
   language: 'string',
   template: 'string',
+  thinking: 'boolean',
   dateFormat: 'string',
   customPrompt: 'string',
   transcribeKey: 'string',

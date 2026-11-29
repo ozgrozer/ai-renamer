@@ -158,6 +158,7 @@ const readOptions = async () => {
     frames: read({ key: 'frames', fallback: 4 }),
     model: argv.model ?? providerConfig.model ?? '',
     source: read({ key: 'source', fallback: 'both' }),
+    thinking: read({ key: 'thinking', fallback: false }),
     dateFormat: read({ key: 'dateFormat', fallback: '' }),
     caseStyle: read({ key: 'case', fallback: 'kebabCase' }),
     language: read({ key: 'language', fallback: 'English' }),
