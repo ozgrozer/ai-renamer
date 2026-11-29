@@ -16,7 +16,7 @@
     "lint": "standard",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\""
   },
-  "description": "A Node.js CLI that uses Ollama and LM Studio models (Llava, Gemma, Llama etc.) to intelligently rename files by their contents",
+  "description": "A Node.js CLI that uses Ollama, LM Studio, OpenAI and other models to rename images, videos, audio, PDFs, documents and text files by their contents",
   "author": {
     "name": "Ozgur Ozer",
     "email": "ozgr@live.com",
@@ -58,9 +58,11 @@
     "cli-tool",
     "lm-studio",
     "automation",
+    "openrouter",
     "file-renamer",
     "image-renamer",
     "video-renamer",
+    "pdf-renamer",
     "file-management",
     "machine-learning"
   ]
