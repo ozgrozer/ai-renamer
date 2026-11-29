@@ -27,20 +27,29 @@ const getFfmpegPath = () => process.env.FFMPEG_PATH || 'ffmpeg'
 // A path given as file:, so a name like pipe:1.mp4 is never read as a protocol
 const toInput = ({ filePath }) => `file:${filePath}`
 
-// Runs ffmpeg and resolves with its exit code, output and messages
+/*
+  Runs ffmpeg and resolves with its exit code, output and messages. The
+  timer is our own: spawn's timeout option keeps node running for the
+  whole timeout when ffmpeg is not installed
+*/
 const runFfmpeg = ({ args }) =>
   new Promise((resolve, reject) => {
     const child = spawn(
       getFfmpegPath(),
       ['-hide_banner', '-nostdin', ...args],
       {
-        timeout,
         windowsHide: true
       }
     )
 
     const output = []
     let stderr = ''
+    let timedOut = false
+    /* node:coverage ignore next 4 */
+    const timer = setTimeout(() => {
+      timedOut = true
+      child.kill('SIGKILL')
+    }, timeout)
 
     child.stdout.on('data', chunk => output.push(chunk))
     child.stderr.on('data', chunk => {
@@ -48,11 +57,14 @@ const runFfmpeg = ({ args }) =>
     })
 
     child.on('error', err => {
+      clearTimeout(timer)
       reject(err.code === 'ENOENT' ? new Error(missingMessage) : err)
     })
 
-    child.on('close', (code, killedBy) => {
-      if (killedBy) {
+    child.on('close', code => {
+      clearTimeout(timer)
+      /* node:coverage ignore next 4 */
+      if (timedOut) {
         reject(new Error('Reading this file took too long'))
         return
       }
