@@ -111,3 +111,4 @@ const planRename = async ({
 }
 
 module.exports = planRename
+module.exports.readFileMetadata = readFileMetadata
