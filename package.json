@@ -14,7 +14,7 @@
   },
   "scripts": {
     "lint": "standard",
-    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+    "test": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=85 \"test/*.test.js\""
   },
   "description": "A Node.js CLI that uses Ollama, LM Studio, OpenAI and other models to rename images, videos, audio, PDFs, documents and text files by their contents",
   "author": {
