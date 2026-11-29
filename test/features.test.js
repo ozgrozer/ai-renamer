@@ -10,8 +10,6 @@ const { startFakeServer, readOriginalName } = require('./helpers/fake-server')
 
 const vision = { name: 'gemma3:4b', capabilities: ['completion', 'vision'] }
 
-const wait = ({ ms }) => new Promise(resolve => setTimeout(resolve, ms))
-
 // A home folder with a files folder in it, removed with the server after
 // the test, also when it fails
 const setup = async ({ t, name, server }) => {
@@ -319,7 +317,7 @@ test('watch mode renames only the new files', async t => {
   // An empty file, like a download that just started, waits for its content
   await fs.writeFile(path.join(folder, 'download.txt'), '')
   await cli.waitFor({ pattern: /Renamed: report\.txt to new-report\.txt/ })
-  await wait({ ms: 1000 })
+  await cli.waitFor({ pattern: /Waiting for download\.txt to get its content/ })
   await fs.writeFile(path.join(folder, 'download.txt'), 'The content arrived')
   await cli.waitFor({ pattern: /Renamed: download\.txt to new-download\.txt/ })
 
