@@ -108,9 +108,12 @@ npx ai-renamer ~/Photos -s
 npx ai-renamer ~/Desktop --pattern "Screenshot*"
 npx ai-renamer ~/Photos -s -g "*.{jpg,jpeg,heic}"
 npx ai-renamer ~/Projects -s -g "invoices/**/*.pdf"
+
+# A regular expression between slashes
+npx ai-renamer ~/Photos -g "/^IMG_\d+\.(jpe?g|heic)$/i"
 ```
 
-In a pattern, `*` is any text in a name, `**` is any folders, `?` is one letter, `[abc]` is one of these letters and `{a,b}` is either word. Letter case is ignored. Put the pattern in quotes, so your shell does not read it.
+In a pattern, `*` is any text in a name, `**` is any folders, `?` is one letter, `[abc]` is one of these letters and `{a,b}` is either word. Letter case is ignored. A pattern between slashes is a regular expression, matched against the filename and the path inside the folder, add `i` after it to ignore letter case. Put the pattern in quotes, so your shell does not read it.
 
 ## Providers
 
@@ -396,9 +399,10 @@ Options:
                                 https://api.openai.com                  [string]
       --transcribe-key          The API key of the --transcribe-url server
                                                                         [string]
-  -g, --pattern                 Only rename files that match, like "Screenshot*"
-                                or "*.{png,jpg}". Can be used more than once
-                                                                        [string]
+  -g, --pattern                 Only rename files that match, like
+                                "Screenshot*", "*.{png,jpg}" or a regular
+                                expression like "/^IMG_\d+/". Can be used more
+                                than once                               [string]
   -w, --watch                   Keep running and rename the new files that come
                                 into the folders                       [boolean]
   -n, --dry-run                 Show the new names without renaming anything

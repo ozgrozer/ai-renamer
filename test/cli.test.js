@@ -246,6 +246,10 @@ test('wrong settings, a stopped server and models without vision', async t => {
   assert.match(wrong.output, /"olm" is not a provider/)
   await assert.rejects(fs.access(path.join(home, '.ai-renamer', 'config.json')))
 
+  const badPattern = await runCli({ home, args: [folder, '-g', '/[a-/'] })
+  assert.equal(badPattern.code, 1)
+  assert.match(badPattern.output, /not a valid regular expression/)
+
   const typo = await runCli({ home, args: [folder, '--provder=ollama'] })
   assert.equal(typo.code, 1)
   assert.match(typo.output, /Unknown argument/)

@@ -6,6 +6,7 @@ const assert = require('node:assert/strict')
 
 const { parseCsv } = require('../src/rename/rename-log')
 const matchPattern = require('../src/files/match-pattern')
+const { checkPatterns } = require('../src/files/match-pattern')
 const readModelError = require('../src/models/read-model-error')
 const { validateSettings } = require('../src/cli/validate-settings')
 const { buildApiURL, buildOllamaURL } = require('../src/models/providers')
@@ -97,6 +98,27 @@ test('matchPattern matches names and paths (issue #11)', () => {
   assert.ok(match({ pattern: 'IMG_[0-9]*', relativePath: 'IMG_1.jpg' }))
   assert.ok(match({ pattern: 'a+b(1).txt', relativePath: 'a+b(1).txt' }))
   assert.ok(matchPattern({ patterns: [], relativePath: 'anything' }))
+
+  // Regular expressions between slashes, like PR #19 and #21 asked for
+  assert.ok(match({ pattern: '/\\.(jpe?g|png)$/i', relativePath: 'A.JPG' }))
+  assert.ok(!match({ pattern: '/\\.(jpe?g|png)$/', relativePath: 'a.gif' }))
+  assert.ok(
+    match({
+      pattern: '/^IMG_\\d+/',
+      relativePath: path.join('sub', 'IMG_12.jpg')
+    })
+  )
+  assert.ok(
+    match({ pattern: '/^sub\\//g', relativePath: path.join('sub', 'a.jpg') })
+  )
+  assert.ok(
+    match({ pattern: '/^sub\\//g', relativePath: path.join('sub', 'b.jpg') })
+  )
+  assert.equal(checkPatterns({ patterns: ['*.png', '/^IMG/i'] }), null)
+  assert.match(
+    checkPatterns({ patterns: ['/[a-/'] }),
+    /not a valid regular expression/
+  )
 })
 
 test('parseCsv reads quoted values', () => {

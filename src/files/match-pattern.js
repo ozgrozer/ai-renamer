@@ -48,9 +48,33 @@ const globToRegExp = ({ pattern }) => {
   return new RegExp(`^${source}$`, 'i')
 }
 
+// A regular expression written between slashes, like /\.(jpe?g|png)$/i
+const regexPattern = /^\/(.+)\/([a-z]*)$/
+
+// The regular expression of a pattern like /^IMG_\d+/i, or null for a glob.
+// The g and y flags are left out, they make test() remember the last match
+const readRegExp = ({ pattern }) => {
+  const match = pattern.match(regexPattern)
+  if (!match) return null
+  return new RegExp(match[1], match[2].replace(/[gy]/g, ''))
+}
+
+// The first --pattern that is not a valid regular expression, as a message
+const checkPatterns = ({ patterns }) => {
+  for (const pattern of patterns || []) {
+    try {
+      readRegExp({ pattern })
+    } catch (err) {
+      return `--pattern ${pattern} is not a valid regular expression: ${err.message}`
+    }
+  }
+  return null
+}
+
 /*
-  Whether a file is picked by --pattern. A pattern with a slash is matched
-  against the path inside the folder, one without against the filename
+  Whether a file is picked by --pattern. A glob with a slash is matched
+  against the path inside the folder, one without against the filename. A
+  regular expression is matched against both
 */
 const matchPattern = ({ patterns, relativePath }) => {
   if (!patterns?.length) return true
@@ -59,6 +83,9 @@ const matchPattern = ({ patterns, relativePath }) => {
   const name = path.posix.basename(posixPath)
 
   return patterns.some(pattern => {
+    const regExp = readRegExp({ pattern })
+    if (regExp) return regExp.test(posixPath) || regExp.test(name)
+
     const glob = pattern.replace(/^\.\//, '')
     const target = glob.includes('/') ? posixPath : name
     return globToRegExp({ pattern: glob }).test(target)
@@ -66,3 +93,4 @@ const matchPattern = ({ patterns, relativePath }) => {
 }
 
 module.exports = matchPattern
+module.exports.checkPatterns = checkPatterns

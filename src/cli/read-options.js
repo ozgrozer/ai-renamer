@@ -1,4 +1,5 @@
 const formatCount = require('./format-count')
+const { checkPatterns } = require('../files/match-pattern')
 const { validateSettings } = require('./validate-settings')
 const { parseArgs, exitWithMessage } = require('./parse-args')
 const { exportSettings, importSettings } = require('./settings-file')
@@ -184,6 +185,10 @@ const readOptions = async () => {
   const error = needsSettings ? validateSettings({ settings }) : null
   if (error) exitWithMessage({ message: error })
 
+  const patterns = [].concat(argv.pattern ?? []).filter(Boolean)
+  const patternError = checkPatterns({ patterns })
+  if (patternError) exitWithMessage({ message: patternError })
+
   const saved = await saveGivenSettings({ argv, config, provider })
   await runExport({ argv, config: saved })
 
@@ -191,6 +196,7 @@ const readOptions = async () => {
     settings,
     paths: argv._.map(String),
     run: {
+      patterns,
       onlyCommand,
       undo: argv.undo,
       reset: argv.reset,
@@ -198,8 +204,7 @@ const readOptions = async () => {
       dryRun: argv.dryRun,
       confirm: argv.confirm,
       verbose: argv.verbose,
-      templates: argv.templates,
-      patterns: [].concat(argv.pattern ?? []).filter(Boolean)
+      templates: argv.templates
     }
   }
 }

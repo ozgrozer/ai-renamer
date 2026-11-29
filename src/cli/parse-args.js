@@ -123,7 +123,7 @@ const parseArgs = () =>
       alias: 'g',
       type: 'string',
       description:
-        'Only rename files that match, like "Screenshot*" or "*.{png,jpg}". Can be used more than once'
+        'Only rename files that match, like "Screenshot*", "*.{png,jpg}" or a regular expression like "/^IMG_\\d+/". Can be used more than once'
     })
     .option('watch', {
       alias: 'w',
