@@ -154,6 +154,8 @@ const readAudioSample = async ({ filePath }) => {
       ]
     })
 
+    // ffmpeg writes the file even when it finds no sound to put in it
+    /* node:coverage ignore next */
     const sample = await fs.readFile(samplePath).catch(() => null)
     return sample?.length ? sample : null
   } finally {

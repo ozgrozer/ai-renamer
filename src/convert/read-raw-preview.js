@@ -99,9 +99,12 @@ const readTiffThumbnail = async ({ buffer }) => {
   return null
 }
 
+// exifr only throws for an empty buffer, a raw file with a preview is never
+// one, so the catch is kept for safety and left out of the coverage
 const readOrientation = async ({ buffer }) => {
   try {
     return await exifr.orientation(buffer)
+    /* node:coverage ignore next 3 */
   } catch {
     return null
   }

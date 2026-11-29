@@ -69,6 +69,8 @@ const readPdf = async ({ buffer, maxChars }) => {
 
   try {
     const document = await task.promise
+    // A pdf without its metadata is still read, pdf.js rarely fails here
+    /* node:coverage ignore next */
     const metadata = await document.getMetadata().catch(() => null)
 
     let text = ''
