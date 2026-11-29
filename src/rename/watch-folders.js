@@ -80,6 +80,8 @@ const watchFolders = async ({
   const ignorePath = ({ filePath }) => {
     const resolved = path.resolve(filePath)
     ignored.add(resolved)
+    // Runs 30 seconds later, after the tests are done
+    /* node:coverage ignore next */
     setTimeout(() => ignored.delete(resolved), ignoreDuration).unref()
   }
 
@@ -101,12 +103,15 @@ const watchFolders = async ({
     if (!info || !file) return
     if (info.key) known.add(info.key)
 
+    const step = `[${moment().format('HH:mm:ss')}]`
     if (info.size === 0) {
       empty.add(filePath)
+      console.log(
+        `⚪ ${step} Waiting for ${file.displayPath} to get its content`
+      )
       return
     }
 
-    const step = `[${moment().format('HH:mm:ss')}]`
     const { quit, newPath } = await renameOne({ file, step, session })
     if (newPath) ignorePath({ filePath: newPath })
     if (quit) stop()
@@ -118,6 +123,8 @@ const watchFolders = async ({
     queued.add(filePath)
     queue = queue
       .then(() => processFile({ filePath }))
+      // renameOne handles its errors, this keeps the queue going if not
+      /* node:coverage ignore next */
       .catch(err => console.log(`🔴 ${err.message}`))
       .finally(() => queued.delete(filePath))
   }
@@ -161,6 +168,8 @@ const watchFolders = async ({
   watcher.on('change', filePath => {
     if (empty.delete(filePath)) queueFile({ filePath })
   })
+  // Errors of the system, like too many open files
+  /* node:coverage ignore next */
   watcher.on('error', err => console.log(`🔴 ${err.message}`))
 
   await new Promise(resolve => watcher.on('ready', resolve))
