@@ -9,8 +9,12 @@ const watchFolders = require('../rename/watch-folders')
 const { printTemplates } = require('./template-commands')
 const { readTemplate } = require('../naming/template-name')
 const { printSettings, printProvider } = require('./print-settings')
-const { readVision, chooseModel } = require('../models/choose-model')
 const { removeMedia, printSkipped, printWarnings } = require('./print-notes')
+const {
+  readVision,
+  chooseModel,
+  readThinking
+} = require('../models/choose-model')
 
 const localProviders = ['ollama', 'lm-studio']
 
@@ -19,7 +23,8 @@ const resolveModel = async ({ settings }) => {
   const { model, apiKey, baseURL, provider } = settings
   if (model) {
     const canReadImages = await readVision({ model, apiKey, baseURL, provider })
-    return { model, canReadImages }
+    const canThink = await readThinking({ model, apiKey, baseURL, provider })
+    return { model, canThink, canReadImages }
   }
 
   const picked = await chooseModel({ apiKey, baseURL, provider })
@@ -93,6 +98,7 @@ const main = async () => {
     if (run.watch || collected.files.length) {
       const resolved = await resolveModel({ settings })
       settings.model = resolved.model
+      settings.canThink = Boolean(resolved.canThink)
       canReadImages = resolved.canReadImages
     }
   }
