@@ -57,9 +57,11 @@ const renameOne = async ({ file, step, session, timeLeft }) => {
   }
 
   if (session.askEach) {
+    session.progress?.pause()
     const answer = await confirm.ask({
       question: `🟣 ${step} Rename ${oldName} to ${newName}?`
     })
+    session.progress?.resume()
     if (answer === 'quit') return { quit: true }
     if (answer === 'all') session.askEach = false
     if (answer === 'no') {

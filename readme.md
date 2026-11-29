@@ -307,6 +307,8 @@ npx ai-renamer /path --source=filename
 npx ai-renamer /path --verbose
 ```
 
+In a terminal, a progress bar under the files shows how many are done and the time left.
+
 When a new name is taken by another file, the AI is asked for a different one, then a number is added like `beach-sunset-2.jpg`. A file the AI gives the same name again is left alone, it is not renamed to `beach-sunset-2.jpg`.
 
 Case styles, done with the [change-case](https://github.com/blakeembrey/change-case) library:

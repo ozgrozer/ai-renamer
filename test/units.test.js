@@ -11,6 +11,7 @@ const readModelError = require('../src/models/read-model-error')
 const { validateSettings } = require('../src/cli/validate-settings')
 const readNodeVersionMessage = require('../src/cli/check-node-version')
 const { buildApiURL, buildOllamaURL } = require('../src/models/providers')
+const { renderBar, createProgressBar } = require('../src/rename/progress-bar')
 const {
   addNumber,
   checkName,
@@ -280,4 +281,75 @@ test('old Node.js versions are told to update', () => {
   assert.equal(readNodeVersionMessage({ version: '22.14.0' }), null)
   assert.equal(readNodeVersionMessage({ version: '24.11.1' }), null)
   assert.equal(readNodeVersionMessage({ version: 'v26.0.0' }), null)
+})
+
+test('the progress bar draws under the lines and goes away', () => {
+  const half = renderBar({
+    done: 5,
+    total: 10,
+    columns: 80,
+    startedAt: Date.now() - 5000
+  })
+  assert.match(half, /^█{12}░{12} 50% \| 5\/10 files \| about 5s left$/)
+  assert.match(
+    renderBar({ done: 0, total: 3, columns: 80, startedAt: Date.now() }),
+    /^░{24} 0% \| 0\/3 files$/
+  )
+  assert.ok(
+    renderBar({ done: 1, total: 3, columns: 20, startedAt: Date.now() })
+      .length <= 19
+  )
+
+  const written = []
+  const stream = {
+    columns: 80,
+    isTTY: true,
+    write: chunk => written.push(chunk)
+  }
+  assert.equal(
+    createProgressBar({
+      total: 3,
+      startedAt: Date.now(),
+      stream: { ...stream, isTTY: false }
+    }),
+    null
+  )
+  assert.equal(
+    createProgressBar({ total: 1, startedAt: Date.now(), stream }),
+    null
+  )
+
+  const log = console.log
+  const lines = []
+  console.log = line => lines.push(line)
+  try {
+    const progress = createProgressBar({
+      stream,
+      total: 3,
+      startedAt: Date.now()
+    })
+    assert.match(written.pop(), /0\/3 files/)
+
+    // A line clears the bar, prints, and draws it again
+    console.log('🟢 [1/3] Renamed: a.txt to b.txt')
+    assert.deepEqual(lines, ['🟢 [1/3] Renamed: a.txt to b.txt'])
+    assert.equal(written.at(-2), '\r\x1b[2K')
+    progress.tick()
+    assert.match(written.at(-1), /1\/3 files/)
+
+    // Hidden while a question is asked
+    progress.pause()
+    const count = written.length
+    console.log('question')
+    assert.equal(written.length, count)
+    progress.resume()
+    assert.match(written.at(-1), /1\/3 files/)
+
+    progress.stop()
+    assert.equal(written.at(-1), '\r\x1b[2K')
+    console.log('after')
+    assert.equal(lines.at(-1), 'after')
+  } finally {
+    console.log = log
+  }
 })
