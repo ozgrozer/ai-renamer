@@ -10,7 +10,15 @@ const retryStatuses = [429, 500, 502, 503, 504]
 
 const wait = ({ ms }) => new Promise(resolve => setTimeout(resolve, ms))
 
-const askOllama = async ({ json, image, model, prompt, apiKey, baseURL }) => {
+const askOllama = async ({
+  json,
+  image,
+  model,
+  prompt,
+  apiKey,
+  baseURL,
+  noThinking
+}) => {
   const data = await requestJson({
     apiKey,
     timeout: answerTimeout,
@@ -20,6 +28,7 @@ const askOllama = async ({ json, image, model, prompt, apiKey, baseURL }) => {
       prompt,
       stream: false,
       ...(json && { format: 'json' }),
+      ...(noThinking && { think: false }),
       ...(image && { images: [image.toString('base64')] })
     }
   })
@@ -38,6 +47,18 @@ const readContent = ({ image, prompt }) => {
   ]
 }
 
+/*
+  Naming a file needs no thinking, and a local model that thinks first,
+  like gemma4 or qwen3, takes many times longer. So the thinking is turned
+  off unless --thinking is set: LM Studio takes reasoning_effort none, and
+  Ollama think false, sent only to models that think so others work as before
+*/
+const readNoThinking = ({ settings }) => {
+  if (settings.thinking) return false
+  if (settings.provider === 'lm-studio') return true
+  return settings.provider === 'ollama' && Boolean(settings.canThink)
+}
+
 // A message's content is text, or a list of parts on some servers
 const readText = ({ content }) =>
   Array.isArray(content)
@@ -51,7 +72,8 @@ const askOpenAI = async ({
   prompt,
   apiKey,
   baseURL,
-  provider
+  provider,
+  noThinking
 }) => {
   const data = await requestJson({
     apiKey,
@@ -63,7 +85,8 @@ const askOpenAI = async ({
       messages: [{ role: 'user', content: readContent({ image, prompt }) }],
       // Only OpenAI's own API is sure to have the JSON mode
       ...(json &&
-        provider === 'openai' && { response_format: { type: 'json_object' } })
+        provider === 'openai' && { response_format: { type: 'json_object' } }),
+      ...(noThinking && { reasoning_effort: 'none' })
     }
   })
 
@@ -80,6 +103,7 @@ const askOpenAI = async ({
 const askModel = async ({ json, image, prompt, settings }) => {
   const { model, apiKey, baseURL, provider } = settings
   const ask = provider === 'ollama' ? askOllama : askOpenAI
+  const noThinking = readNoThinking({ settings })
 
   for (let attempt = 0; ; attempt++) {
     try {
@@ -90,7 +114,8 @@ const askModel = async ({ json, image, prompt, settings }) => {
         prompt,
         apiKey,
         baseURL,
-        provider
+        provider,
+        noThinking
       })
       if (!String(answer || '').trim()) {
         throw new Error('The model gave an empty answer')
