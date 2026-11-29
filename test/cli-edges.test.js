@@ -375,3 +375,95 @@ test('case styles are shown and saved like kebab-case', async t => {
     /"path-case" is not a case style\. Use --case with one of: camel-case, capital-case/
   )
 })
+
+test('a dry run saves its names and --apply uses them without the AI', async t => {
+  const server = await startFakeServer({
+    answer: ({ prompt }) =>
+      prompt.includes('"photo"')
+        ? 'beach day'
+        : `note ${prompt.match(/"(note-\d)"/)[1]}`
+  })
+  const { home, folder } = await setup({ t, name: 'apply' })
+  for (const name of ['photo.txt', 'note-1.txt', 'note-2.txt', 'note-3.txt']) {
+    await fs.writeFile(path.join(folder, name), name)
+  }
+
+  const dry = await runCli({
+    home,
+    args: [folder, '-u', server.baseURL, '-m', 'gemma3:4b', '-x', '40', '-n']
+  })
+  assert.equal(dry.code, 0, dry.output)
+  assert.match(dry.output, /Saved these names in .*plans.*\.csv/)
+  assert.match(dry.output, /run: npx ai-renamer --apply/)
+
+  // The AI is not running any more, the names come from the plan
+  await server.close()
+  const applied = await runCli({ home, args: ['--apply'] })
+  assert.equal(applied.code, 0, applied.output)
+  assert.match(applied.output, /Renamed 4 of 4 files/)
+  assert.deepEqual(await listFiles({ folder }), [
+    'beach-day.txt',
+    'note-note-1.txt',
+    'note-note-2.txt',
+    'note-note-3.txt'
+  ])
+  assert.match(
+    (await runCli({ home, args: ['--apply'] })).output,
+    /There is no dry run to apply/
+  )
+
+  // An applied plan can be undone like any run
+  const undo = await runCli({ home, args: ['--undo'] })
+  assert.equal(undo.code, 0, undo.output)
+  assert.deepEqual(await listFiles({ folder }), [
+    'note-1.txt',
+    'note-2.txt',
+    'note-3.txt',
+    'photo.txt'
+  ])
+
+  // A plan with a file that is gone, a name taken since, a file that has
+  // its name already and a folder that can't be changed
+  const locked = path.join(home, 'locked')
+  await fs.mkdir(locked)
+  await fs.writeFile(path.join(locked, 'x.txt'), 'x')
+  await fs.chmod(locked, 0o555)
+  await fs.writeFile(path.join(folder, 'taken.txt'), 'here first')
+  const file = name => path.join(folder, name)
+  const planPath = path.join(home, 'plan.csv')
+  await fs.writeFile(
+    planPath,
+    [
+      'datetime,old,new',
+      `2026-11-29T10:00:00+00:00,${file('gone.txt')},${file('new-gone.txt')}`,
+      `2026-11-29T10:00:01+00:00,${file('note-1.txt')},${file('taken.txt')}`,
+      `2026-11-29T10:00:02+00:00,${file('note-2.txt')},${file('note-2.txt')}`,
+      `2026-11-29T10:00:03+00:00,${path.join(locked, 'x.txt')},${path.join(
+        locked,
+        'y.txt'
+      )}`,
+      `2026-11-29T10:00:04+00:00,${file('note-3.txt')},${file('third.txt')}`,
+      ''
+    ].join('\n')
+  )
+  const partly = await runCli({ home, args: ['--apply', planPath] })
+  await fs.chmod(locked, 0o755)
+  assert.equal(partly.code, 1)
+  assert.match(partly.output, /Not found: .*gone\.txt/)
+  assert.match(
+    partly.output,
+    /Skipped: taken\.txt is taken by another file now/
+  )
+  assert.match(partly.output, /Already named: .*note-2\.txt/)
+  assert.match(partly.output, /EACCES|EPERM/)
+  assert.match(partly.output, /Renamed: .*note-3\.txt to third\.txt/)
+  assert.match(partly.output, /The plan is kept/)
+  await fs.access(planPath)
+
+  const unreadable = await runCli({
+    home,
+    args: ['--apply', path.join(home, 'no-plan.csv')]
+  })
+  assert.equal(unreadable.code, 1)
+  assert.match(unreadable.output, /Could not read .*no-plan\.csv/)
+})
