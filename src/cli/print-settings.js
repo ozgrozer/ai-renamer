@@ -1,3 +1,5 @@
+const localProviders = ['ollama', 'lm-studio']
+
 // The speech to text model, and its server when it is not the provider
 const readTranscription = ({ settings }) => {
   const { baseURL, transcribeUrl, transcribeModel } = settings
@@ -8,6 +10,7 @@ const readTranscription = ({ settings }) => {
 // The settings of the run as ⚪ lines, the ones that are not used are left out
 const printSettings = ({ run, naming, needsAi, settings }) => {
   const transcription = readTranscription({ settings })
+  const isLocal = localProviders.includes(settings.provider)
   const lines = [
     needsAi && ['Model', settings.model],
     ['Case', settings.caseStyle],
@@ -22,6 +25,7 @@ const printSettings = ({ run, naming, needsAi, settings }) => {
     needsAi &&
       settings.customPrompt && ['Custom prompt', settings.customPrompt],
     needsAi && settings.transcribeModel && ['Transcription', transcription],
+    needsAi && isLocal && ['Thinking', settings.thinking ? 'on' : 'off'],
     run.watch && ['Watch', 'new files are renamed as they come'],
     run.dryRun && ['Dry run', 'nothing will be renamed']
   ]
