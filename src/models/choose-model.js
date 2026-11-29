@@ -4,6 +4,7 @@ const { providers, buildApiURL, buildOllamaURL } = require('./providers')
 
 // Ollama vision models in the order they are picked without --model
 const preferredOllamaModels = [
+  'gemma4',
   'gemma3',
   'qwen2.5vl',
   'qwen3-vl',
@@ -14,7 +15,7 @@ const preferredOllamaModels = [
 
 // Older Ollama versions do not list what a model can do, then its name says
 const visionNamePattern =
-  /llava|vision|minicpm-v|moondream|gemma3|qwen2\.5vl|[-.]vl\b|vl:/i
+  /llava|vision|minicpm-v|moondream|gemma[34]|qwen2\.5vl|[-.]vl\b|vl:/i
 
 const fatal = ({ message }) =>
   Object.assign(new Error(message), { fatal: true })
@@ -35,6 +36,10 @@ const readOllamaCapabilities = async ({ model, apiKey, baseURL }) => {
 
 const canSee = ({ name, capabilities }) =>
   capabilities ? capabilities.includes('vision') : visionNamePattern.test(name)
+
+// Models like qwen3 and gemma4 think before they answer
+const canThink = ({ capabilities }) =>
+  Boolean(capabilities?.includes('thinking'))
 
 /*
   A vision model when there is one, so images work too: the first of
@@ -75,7 +80,12 @@ const pickOllamaModel = async ({ apiKey, baseURL }) => {
     .find(Boolean)
 
   const picked = preferred || vision[0] || usable[0] || models[0]
-  return { names, model: picked.name, canReadImages: canSee(picked) }
+  return {
+    names,
+    model: picked.name,
+    canThink: canThink(picked),
+    canReadImages: canSee(picked)
+  }
 }
 
 /*
@@ -200,4 +210,14 @@ const readVision = async ({ model, apiKey, baseURL, provider }) => {
   return null
 }
 
-module.exports = { chooseModel, readVision }
+/*
+  Whether an Ollama model given with --model thinks before it answers, so
+  the thinking can be turned off. Other providers are not asked
+*/
+const readThinking = async ({ model, apiKey, baseURL, provider }) => {
+  if (provider !== 'ollama') return false
+  const capabilities = await readOllamaCapabilities({ model, apiKey, baseURL })
+  return canThink({ capabilities })
+}
+
+module.exports = { chooseModel, readVision, readThinking }
