@@ -2,9 +2,10 @@ const yargs = require('yargs')
 const { hideBin } = require('yargs/helpers')
 
 const { configPath } = require('./config')
+const { caseNames } = require('./case-styles')
 const { version } = require('../../package.json')
+const { sources } = require('./validate-settings')
 const { providerNames } = require('../models/providers')
-const { sources, caseStyles } = require('./validate-settings')
 
 const exitWithMessage = ({ message }) => {
   console.log(`🔴 ${message}`)
@@ -47,9 +48,9 @@ const parseArgs = () =>
     .option('case', {
       alias: 'c',
       type: 'string',
-      description: `The case style: ${caseStyles.join(
+      description: `The case style: ${caseNames.join(
         ', '
-      )} (default kebabCase)`
+      )} (default kebab-case)`
     })
     .option('chars', {
       alias: 'x',

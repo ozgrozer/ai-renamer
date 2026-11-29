@@ -1,3 +1,5 @@
+const { toCaseName } = require('./case-styles')
+
 const localProviders = ['ollama', 'lm-studio']
 
 // The speech to text model, and its server when it is not the provider
@@ -13,7 +15,7 @@ const printSettings = ({ run, naming, needsAi, settings }) => {
   const isLocal = localProviders.includes(settings.provider)
   const lines = [
     needsAi && ['Model', settings.model],
-    ['Case', settings.caseStyle],
+    ['Case', toCaseName({ caseStyle: settings.caseStyle })],
     ['Chars', settings.chars],
     needsAi && ['Language', settings.language],
     needsAi && ['Frames', settings.frames],

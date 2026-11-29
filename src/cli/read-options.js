@@ -1,6 +1,7 @@
 const formatCount = require('./format-count')
 const { checkPatterns } = require('../files/match-pattern')
 const { validateSettings } = require('./validate-settings')
+const { toCaseName, readCaseStyle } = require('./case-styles')
 const { parseArgs, exitWithMessage } = require('./parse-args')
 const { exportSettings, importSettings } = require('./settings-file')
 const { saveTemplate, deleteTemplate } = require('./template-commands')
@@ -160,7 +161,7 @@ const readOptions = async () => {
     source: read({ key: 'source', fallback: 'both' }),
     thinking: read({ key: 'thinking', fallback: false }),
     dateFormat: read({ key: 'dateFormat', fallback: '' }),
-    caseStyle: read({ key: 'case', fallback: 'kebabCase' }),
+    caseStyle: read({ key: 'case', fallback: 'kebab-case' }),
     language: read({ key: 'language', fallback: 'English' }),
     customPrompt: read({ key: 'customPrompt', fallback: '' }),
     // A template's name has more parts, like a date, a company and an amount
@@ -185,6 +186,11 @@ const readOptions = async () => {
     argv.undo === undefined && !argv.templates && !onlyCommand
   const error = needsSettings ? validateSettings({ settings }) : null
   if (error) exitWithMessage({ message: error })
+
+  // Written like kebab-case, or kebabCase as before 2.0. The run uses the
+  // change-case name, the saved setting the kebab-case one
+  settings.caseStyle = readCaseStyle({ value: settings.caseStyle })
+  if (argv.case) argv.case = toCaseName({ caseStyle: settings.caseStyle })
 
   const patterns = [].concat(argv.pattern ?? []).filter(Boolean)
   const patternError = checkPatterns({ patterns })

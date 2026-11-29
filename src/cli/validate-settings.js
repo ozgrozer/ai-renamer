@@ -1,19 +1,6 @@
 const { readTemplate } = require('../naming/template-name')
+const { caseNames, readCaseStyle } = require('./case-styles')
 const { providers, providerNames } = require('../models/providers')
-
-const caseStyles = [
-  'camelCase',
-  'capitalCase',
-  'constantCase',
-  'dotCase',
-  'kebabCase',
-  'noCase',
-  'pascalCase',
-  'pascalSnakeCase',
-  'sentenceCase',
-  'snakeCase',
-  'trainCase'
-]
 
 const sources = ['both', 'content', 'filename']
 
@@ -43,10 +30,9 @@ const validateSettings = ({ settings }) => {
     return 'The custom provider needs --base-url, the address of an OpenAI compatible server like http://127.0.0.1:4000'
   }
 
-  if (!caseStyles.includes(caseStyle)) {
-    return `"${caseStyle}" is not a case style. Use --case with one of: ${caseStyles.join(
-      ', '
-    )}`
+  if (!readCaseStyle({ value: caseStyle })) {
+    const names = caseNames.join(', ')
+    return `"${caseStyle}" is not a case style. Use --case with one of: ${names}`
   }
 
   if (!isWholeNumber({ min: 1, max: 255, value: chars })) {
@@ -76,4 +62,4 @@ const validateSettings = ({ settings }) => {
   return error || null
 }
 
-module.exports = { sources, caseStyles, validateSettings }
+module.exports = { sources, validateSettings }
