@@ -262,3 +262,6 @@ const makeFixtures = async ({ folder }) => {
 }
 
 module.exports = makeFixtures
+module.exports.zip = zip
+module.exports.stream = stream
+module.exports.makePdf = makePdf
