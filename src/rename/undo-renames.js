@@ -4,7 +4,7 @@ const fs = require('fs').promises
 const formatCount = require('../cli/format-count')
 const { exists, checkName } = require('./rename-file')
 const toDisplayPath = require('../files/to-display-path')
-const { readLog, markUndone, findLatestLog } = require('./rename-log')
+const { readLog, markDone, findLatestLog } = require('./rename-log')
 
 /*
   Puts back the names of a run, the last one or the one of the log file
@@ -72,7 +72,7 @@ const undoRenames = async ({ logPath }) => {
     )
     return
   }
-  await markUndone({ logPath: file })
+  await markDone({ logPath: file })
 }
 
 module.exports = undoRenames

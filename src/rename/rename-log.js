@@ -6,6 +6,8 @@ const { configFolder } = require('../cli/config')
 
 // One csv file for each run, so a run can be undone
 const logsFolder = path.join(configFolder, 'logs')
+// One csv file for each dry run, the names --apply renames the files to
+const plansFolder = path.join(configFolder, 'plans')
 
 const escapeCsv = ({ value }) =>
   /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
@@ -64,16 +66,17 @@ const createLogPath = async ({
 }
 
 /*
-  The log of a run. The file is made at the first rename and every rename
-  is added as it happens, so the log is complete even if the run stops
+  The log of a run, or the plan of a dry run in plansFolder. The file is
+  made at the first rename and every rename is added as it happens, so the
+  log is complete even if the run stops
 */
-const createRenameLog = () => {
+const createRenameLog = ({ folder = logsFolder } = {}) => {
   let logPath = null
 
   const add = async ({ oldPath, newPath }) => {
     if (!logPath) {
-      await fs.mkdir(logsFolder, { recursive: true })
-      logPath = await createLogPath()
+      await fs.mkdir(folder, { recursive: true })
+      logPath = await createLogPath({ folder })
       await fs.writeFile(logPath, 'datetime,old,new\n')
     }
     const values = [moment().format(), oldPath, newPath]
@@ -86,14 +89,20 @@ const createRenameLog = () => {
   return { add, getPath: () => logPath }
 }
 
-// The log of the last run that is not undone yet
-const findLatestLog = async () => {
-  const names = await fs.readdir(logsFolder).catch(() => [])
+/*
+  The log of the last run that is not undone yet, or with plansFolder and
+  .applied.csv the plan of the last dry run that is not applied yet
+*/
+const findLatestLog = async ({
+  folder = logsFolder,
+  doneEnding = '.undone.csv'
+} = {}) => {
+  const names = await fs.readdir(folder).catch(() => [])
   const latest = names
-    .filter(name => name.endsWith('.csv') && !name.endsWith('.undone.csv'))
+    .filter(name => name.endsWith('.csv') && !name.endsWith(doneEnding))
     .sort()
     .pop()
-  return latest ? path.join(logsFolder, latest) : null
+  return latest ? path.join(folder, latest) : null
 }
 
 const readLog = async ({ logPath }) => {
@@ -104,15 +113,16 @@ const readLog = async ({ logPath }) => {
     .map(([datetime, oldPath, newPath]) => ({ datetime, oldPath, newPath }))
 }
 
-// An undone log stays as a record but is not undone again
-const markUndone = ({ logPath }) =>
-  fs.rename(logPath, logPath.replace(/\.csv$/i, '.undone.csv'))
+// An undone log or an applied plan stays as a record but is not used again
+const markDone = ({ logPath, ending = '.undone.csv' }) =>
+  fs.rename(logPath, logPath.replace(/\.csv$/i, ending))
 
 module.exports = {
   readLog,
   parseCsv,
+  markDone,
   logsFolder,
-  markUndone,
+  plansFolder,
   createLogPath,
   findLatestLog,
   createRenameLog
