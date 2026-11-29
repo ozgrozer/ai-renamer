@@ -1,8 +1,8 @@
-const formatCount = require('./formatCount')
-const { validateSettings } = require('./validateSettings')
-const { parseArgs, exitWithMessage } = require('./parseArgs')
-const { exportSettings, importSettings } = require('./settingsFile')
-const { saveTemplate, deleteTemplate } = require('./templateCommands')
+const formatCount = require('./format-count')
+const { validateSettings } = require('./validate-settings')
+const { parseArgs, exitWithMessage } = require('./parse-args')
+const { exportSettings, importSettings } = require('./settings-file')
+const { saveTemplate, deleteTemplate } = require('./template-commands')
 const { readKeyFromEnv, readDefaultBaseURL } = require('../models/providers')
 const { loadConfig, saveConfig, configPath, settingTypes } = require('./config')
 

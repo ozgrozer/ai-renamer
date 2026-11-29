@@ -5,8 +5,8 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('child_process')
 
 const { readDefaultBaseURL } = require('../src/models/providers')
-const { runCli, startCli, makeTempFolder } = require('./helpers/runCli')
-const { startFakeServer, readOriginalName } = require('./helpers/fakeServer')
+const { runCli, startCli, makeTempFolder } = require('./helpers/run-cli')
+const { startFakeServer, readOriginalName } = require('./helpers/fake-server')
 
 const vision = { name: 'gemma3:4b', capabilities: ['completion', 'vision'] }
 

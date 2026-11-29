@@ -2,7 +2,7 @@ const bmp = require('bmp-js')
 const sharp = require('sharp')
 const path = require('node:path')
 
-const readRawPreview = require('./readRawPreview')
+const readRawPreview = require('./read-raw-preview')
 
 const heifExtensions = ['.heic', '.heif']
 

@@ -1,5 +1,5 @@
-const requestJson = require('./requestJson')
-const readModelError = require('./readModelError')
+const requestJson = require('./request-json')
+const readModelError = require('./read-model-error')
 const { providers, buildApiURL, buildOllamaURL } = require('./providers')
 
 // Ollama vision models in the order they are picked without --model

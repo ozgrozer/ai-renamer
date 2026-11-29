@@ -1,4 +1,4 @@
-const { readTemplate } = require('../naming/templateName')
+const { readTemplate } = require('../naming/template-name')
 
 // A saved template's name, like insurance or tax-forms
 const namePattern = /^[a-z0-9][a-z0-9-]*$/

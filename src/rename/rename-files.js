@@ -1,6 +1,6 @@
-const renameOne = require('./renameOne')
-const { readTimeLeft } = require('./formatTime')
-const { printSummary, createSession } = require('./createSession')
+const renameOne = require('./rename-one')
+const { readTimeLeft } = require('./format-time')
+const { printSummary, createSession } = require('./create-session')
 
 /*
   Renames the files one by one and shows each one with its number, the

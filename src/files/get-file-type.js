@@ -1,6 +1,6 @@
 const path = require('path')
 
-const supportedExtensions = require('./supportedExtensions')
+const supportedExtensions = require('./supported-extensions')
 
 const imageExtensions = [
   '.jpg',
@@ -83,7 +83,7 @@ const audioExtensions = [
 ]
 
 /*
-  The type decides how convert/convertFile.js reads a file. Every file is
+  The type decides how convert/convert-file.js reads a file. Every file is
   turned into text or an image before the AI sees it
 */
 const getFileType = ({ filePath }) => {

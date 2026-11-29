@@ -1,15 +1,15 @@
-const formatCount = require('../cli/formatCount')
-const createConfirm = require('../cli/askConfirm')
-const { formatDuration } = require('./formatTime')
-const { createRenameLog } = require('./renameLog')
-const createTranscriber = require('./createTranscriber')
+const formatCount = require('../cli/format-count')
+const createConfirm = require('../cli/ask-confirm')
+const { formatDuration } = require('./format-time')
+const { createRenameLog } = require('./rename-log')
+const createTranscriber = require('./create-transcriber')
 
 const divider = '--------------------------------------------------'
 
 /*
   What one run shares between its files: the settings, the log, the
   counts, the names a dry run already gave and whether the model still
-  reads images. Used by renameFiles.js and watchFolders.js
+  reads images. Used by rename-files.js and watch-folders.js
 */
 const createSession = ({ run, naming, settings, canReadImages }) => {
   const confirm = run.confirm && !run.dryRun ? createConfirm() : null

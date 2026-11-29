@@ -2,10 +2,10 @@ const path = require('path')
 const moment = require('moment')
 const fs = require('fs').promises
 
-const getNewName = require('../naming/getNewName')
-const convertFile = require('../convert/convertFile')
-const { readFileValues } = require('../naming/templateName')
-const { addNumber, checkName, isNumberedName } = require('./renameFile')
+const getNewName = require('../naming/get-new-name')
+const convertFile = require('../convert/convert-file')
+const { readFileValues } = require('../naming/template-name')
+const { addNumber, checkName, isNumberedName } = require('./rename-file')
 
 // The first answer and two more when the name is taken by another file
 const maxAsks = 3

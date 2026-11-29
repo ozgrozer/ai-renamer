@@ -1,4 +1,4 @@
-const { readTemplate } = require('../naming/templateName')
+const { readTemplate } = require('../naming/template-name')
 const { providers, providerNames } = require('../models/providers')
 
 const caseStyles = [

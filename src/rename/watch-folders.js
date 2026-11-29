@@ -3,13 +3,13 @@ const moment = require('moment')
 const chokidar = require('chokidar')
 const fs = require('fs').promises
 
-const renameOne = require('./renameOne')
-const getFileType = require('../files/getFileType')
-const matchPattern = require('../files/matchPattern')
-const collectFiles = require('../files/collectFiles')
-const toDisplayPath = require('../files/toDisplayPath')
-const { printSummary, createSession } = require('./createSession')
-const { isSkippedName, skippedFolders } = require('../files/collectFiles')
+const renameOne = require('./rename-one')
+const getFileType = require('../files/get-file-type')
+const matchPattern = require('../files/match-pattern')
+const collectFiles = require('../files/collect-files')
+const toDisplayPath = require('../files/to-display-path')
+const { printSummary, createSession } = require('./create-session')
+const { isSkippedName, skippedFolders } = require('../files/collect-files')
 
 // A path ai-renamer just renamed a file to is skipped for this long, for
 // drives without inodes

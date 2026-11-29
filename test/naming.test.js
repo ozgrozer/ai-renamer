@@ -1,11 +1,11 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const parseFields = require('../src/naming/parseFields')
-const generatePrompt = require('../src/naming/generatePrompt')
-const formatFilename = require('../src/naming/formatFilename')
-const { cleanReply, limitLength } = require('../src/naming/formatFilename')
-const { readTemplate, nameFromAnswer } = require('../src/naming/templateName')
+const parseFields = require('../src/naming/parse-fields')
+const generatePrompt = require('../src/naming/generate-prompt')
+const formatFilename = require('../src/naming/format-filename')
+const { cleanReply, limitLength } = require('../src/naming/format-filename')
+const { readTemplate, nameFromAnswer } = require('../src/naming/template-name')
 
 test('cleanReply finds the name in chatty answers', () => {
   const cases = [

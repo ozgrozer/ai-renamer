@@ -1,4 +1,4 @@
-const formatCount = require('./formatCount')
+const formatCount = require('./format-count')
 const { hasFfmpeg } = require('../convert/ffmpeg')
 
 const mediaTypes = ['video', 'audio']

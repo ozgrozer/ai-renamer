@@ -4,16 +4,16 @@ const test = require('node:test')
 const fs = require('fs').promises
 const assert = require('node:assert/strict')
 
-const { parseCsv } = require('../src/rename/renameLog')
-const matchPattern = require('../src/files/matchPattern')
-const readModelError = require('../src/models/readModelError')
-const { validateSettings } = require('../src/cli/validateSettings')
+const { parseCsv } = require('../src/rename/rename-log')
+const matchPattern = require('../src/files/match-pattern')
+const readModelError = require('../src/models/read-model-error')
+const { validateSettings } = require('../src/cli/validate-settings')
 const { buildApiURL, buildOllamaURL } = require('../src/models/providers')
 const {
   addNumber,
   checkName,
   isNumberedName
-} = require('../src/rename/renameFile')
+} = require('../src/rename/rename-file')
 
 test('buildApiURL works with and without /v1 (issue #29)', () => {
   const cases = [

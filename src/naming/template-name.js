@@ -3,9 +3,9 @@
 const path = require('path')
 const fs = require('fs').promises
 
-const buildName = require('./buildName')
-const parseFields = require('./parseFields')
-const { readExif } = require('../convert/convertFile')
+const buildName = require('./build-name')
+const parseFields = require('./parse-fields')
+const { readExif } = require('../convert/convert-file')
 const {
   aiFields,
   getTokens,

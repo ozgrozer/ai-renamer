@@ -1,5 +1,5 @@
-const toDisplayPath = require('../files/toDisplayPath')
-const transcribeAudio = require('../models/transcribeAudio')
+const toDisplayPath = require('../files/to-display-path')
+const transcribeAudio = require('../models/transcribe-audio')
 
 // Errors every next file would get too, like a wrong key or model
 const stoppingStatuses = [401, 403, 404]

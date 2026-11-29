@@ -1,8 +1,8 @@
 const path = require('path')
 const fs = require('fs').promises
 
-const getFileType = require('./getFileType')
-const matchPattern = require('./matchPattern')
+const getFileType = require('./get-file-type')
+const matchPattern = require('./match-pattern')
 
 // Folders that are never walked into. Hidden ones like .git are skipped by
 // isSkippedName

@@ -46,7 +46,7 @@ const formatExif = ({ exifData }) => {
 
 /*
   With a name template the AI only fills in the template's fields as JSON,
-  naming/buildName.js puts them together. fields has the keys and what to
+  naming/build-name.js puts them together. fields has the keys and what to
   look for, like { key: 'company', description: 'the company that sent it' }
 */
 const getFieldRules = ({ fields, language, maxChars, filenameOnly }) => {

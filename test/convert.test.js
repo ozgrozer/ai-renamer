@@ -4,10 +4,10 @@ const test = require('node:test')
 const fs = require('fs').promises
 const assert = require('node:assert/strict')
 
-const { makeTempFolder } = require('./helpers/runCli')
-const makeFixtures = require('./helpers/makeFixtures')
-const getFileType = require('../src/files/getFileType')
-const convertFile = require('../src/convert/convertFile')
+const { makeTempFolder } = require('./helpers/run-cli')
+const makeFixtures = require('./helpers/make-fixtures')
+const getFileType = require('../src/files/get-file-type')
+const convertFile = require('../src/convert/convert-file')
 
 // What each sample file becomes, text with these words or an image
 const expected = {

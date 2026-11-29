@@ -1,5 +1,5 @@
-const requestJson = require('./requestJson')
-const readModelError = require('./readModelError')
+const requestJson = require('./request-json')
+const readModelError = require('./read-model-error')
 const { buildApiURL, buildOllamaURL } = require('./providers')
 
 // A local model can take a while to load the first time
@@ -75,7 +75,7 @@ const askOpenAI = async ({
 /*
   Sends the prompt (and the image, a jpeg buffer) to the model and returns
   its answer as it is. With json, it asks for JSON where the provider has
-  a JSON mode, naming/parseFields.js reads the answer either way
+  a JSON mode, naming/parse-fields.js reads the answer either way
 */
 const askModel = async ({ json, image, prompt, settings }) => {
   const { model, apiKey, baseURL, provider } = settings

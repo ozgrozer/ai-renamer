@@ -22,7 +22,7 @@ const readServerMessage = ({ data, text }) => {
   A GET (without body or form) or POST request that answers with JSON. A
   form is sent as multipart, fetch sets its content type. A failed request
   throws an error with the status, or the code of a network error like
-  ECONNREFUSED, and the url, so readModelError.js can explain it
+  ECONNREFUSED, and the url, so read-model-error.js can explain it
 */
 const requestJson = async ({
   url,

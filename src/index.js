@@ -3,16 +3,20 @@
 const path = require('path')
 const fs = require('fs').promises
 
-const readOptions = require('./cli/readOptions')
-const undoRenames = require('./rename/undoRenames')
-const renameFiles = require('./rename/renameFiles')
-const collectFiles = require('./files/collectFiles')
-const watchFolders = require('./rename/watchFolders')
-const { readTemplate } = require('./naming/templateName')
-const { printTemplates } = require('./cli/templateCommands')
-const { readVision, chooseModel } = require('./models/chooseModel')
-const { printSettings, printProvider } = require('./cli/printSettings')
-const { removeMedia, printSkipped, printWarnings } = require('./cli/printNotes')
+const readOptions = require('./cli/read-options')
+const undoRenames = require('./rename/undo-renames')
+const renameFiles = require('./rename/rename-files')
+const collectFiles = require('./files/collect-files')
+const watchFolders = require('./rename/watch-folders')
+const { readTemplate } = require('./naming/template-name')
+const { printTemplates } = require('./cli/template-commands')
+const { readVision, chooseModel } = require('./models/choose-model')
+const { printSettings, printProvider } = require('./cli/print-settings')
+const {
+  removeMedia,
+  printSkipped,
+  printWarnings
+} = require('./cli/print-notes')
 
 const localProviders = ['ollama', 'lm-studio']
 

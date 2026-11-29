@@ -2,7 +2,7 @@
 // The text around the fields stays, a field without a value is left out
 const moment = require('moment')
 
-const { limitLength } = require('./formatFilename')
+const { limitLength } = require('./format-filename')
 const { aiFields, getTokens, fileFields, builtInKeys } = require('./fields')
 
 // Characters a filename cannot have on Windows or macOS
@@ -42,7 +42,7 @@ const formatDate = ({ value, dateFormat }) => {
   return date.isValid() ? date.format(dateFormat || 'YYYY-MM-DD') : ''
 }
 
-// The case style like formatFilename.js, No case keeps the text as it is
+// The case style like format-filename.js, No case keeps the text as it is
 const formatText = async ({ text, caseStyle }) => {
   if (caseStyle === 'noCase') return text.replace(/\s+/g, ' ')
   const changeCase = await import('change-case')

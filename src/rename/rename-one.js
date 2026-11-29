@@ -1,8 +1,8 @@
 const path = require('path')
 
-const planRename = require('./planRename')
-const { formatSeconds } = require('./formatTime')
-const { toKey, renameFile } = require('./renameFile')
+const planRename = require('./plan-rename')
+const { formatSeconds } = require('./format-time')
+const { toKey, renameFile } = require('./rename-file')
 
 /*
   Names and renames one file of a session and shows it on one line that

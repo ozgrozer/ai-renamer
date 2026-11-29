@@ -1,6 +1,6 @@
 const path = require('path')
 
-const supportedExtensions = require('../files/supportedExtensions')
+const supportedExtensions = require('../files/supported-extensions')
 
 // Turns the model's answer into a filename. Models often ignore the
 // "Maximum length" line in the prompt, so the length is enforced here too
@@ -99,5 +99,5 @@ const formatFilename = async ({ content, caseStyle, maxChars }) => {
 
 module.exports = formatFilename
 module.exports.cleanReply = cleanReply
-// naming/buildName.js cuts the parts of a template's name with it
+// naming/build-name.js cuts the parts of a template's name with it
 module.exports.limitLength = limitLength

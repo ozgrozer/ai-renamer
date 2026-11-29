@@ -1,8 +1,8 @@
-const askModel = require('../models/askModel')
-const generatePrompt = require('./generatePrompt')
-const formatFilename = require('./formatFilename')
-const { nameFromAnswer } = require('./templateName')
-const { formatSeconds } = require('../rename/formatTime')
+const askModel = require('../models/ask-model')
+const generatePrompt = require('./generate-prompt')
+const formatFilename = require('./format-filename')
+const { nameFromAnswer } = require('./template-name')
+const { formatSeconds } = require('../rename/format-time')
 
 const oneLine = ({ text }) =>
   String(text || '')

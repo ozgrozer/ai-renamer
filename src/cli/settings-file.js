@@ -3,10 +3,10 @@ const moment = require('moment')
 const fs = require('fs').promises
 
 const { version } = require('../../package.json')
-const { namePattern } = require('./templateCommands')
+const { namePattern } = require('./template-commands')
 const { providerNames } = require('../models/providers')
-const { readTemplate } = require('../naming/templateName')
 const { providerKeys, settingTypes } = require('./config')
+const { readTemplate } = require('../naming/template-name')
 
 const defaultFileName = 'ai-renamer-settings.json'
 

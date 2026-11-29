@@ -4,7 +4,7 @@ const { hideBin } = require('yargs/helpers')
 const { configPath } = require('./config')
 const { version } = require('../../package.json')
 const { providerNames } = require('../models/providers')
-const { sources, caseStyles } = require('./validateSettings')
+const { sources, caseStyles } = require('./validate-settings')
 
 const exitWithMessage = ({ message }) => {
   console.log(`🔴 ${message}`)

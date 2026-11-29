@@ -2,7 +2,7 @@ const path = require('node:path')
 const WordExtractor = require('word-extractor')
 const { unzipSync, strFromU8 } = require('fflate')
 
-const readRtfText = require('./readRtfText')
+const readRtfText = require('./read-rtf-text')
 
 // The first rows of each sheet are enough to name a spreadsheet
 const maxSheetRows = 50

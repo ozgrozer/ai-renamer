@@ -4,13 +4,13 @@ const test = require('node:test')
 const fs = require('fs').promises
 const assert = require('node:assert/strict')
 
-const makeFixtures = require('./helpers/makeFixtures')
-const { runCli, makeTempFolder } = require('./helpers/runCli')
+const makeFixtures = require('./helpers/make-fixtures')
+const { runCli, makeTempFolder } = require('./helpers/run-cli')
 const {
   getClosedPort,
   startFakeServer,
   readOriginalName
-} = require('./helpers/fakeServer')
+} = require('./helpers/fake-server')
 
 // The fake model answers like a chatty model: "Here is a filename: ...",
 // and gives the same name again for a file it named before

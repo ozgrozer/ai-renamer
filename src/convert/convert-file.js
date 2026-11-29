@@ -2,11 +2,11 @@ const sharp = require('sharp')
 const exifr = require('exifr')
 const fs = require('fs').promises
 
-const readPdf = require('./readPdf')
-const readImage = require('./readImage')
-const readMedia = require('./readMedia')
-const readEmailText = require('./readEmailText')
-const readDocumentText = require('./readDocumentText')
+const readPdf = require('./read-pdf')
+const readImage = require('./read-image')
+const readMedia = require('./read-media')
+const readEmailText = require('./read-email-text')
+const readDocumentText = require('./read-document-text')
 
 // Only the start of a text is sent, it is enough to name the file
 // and small enough for any model
