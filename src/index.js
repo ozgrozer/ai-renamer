@@ -1,22 +1,121 @@
 #!/usr/bin/env node
 
-const processPath = require('./processPath')
-const configureYargs = require('./configureYargs')
+const path = require('path')
+const fs = require('fs').promises
 
-const main = async () => {
-  try {
-    const { argv, config } = await configureYargs()
-    const [inputPath] = argv._
+const readOptions = require('./cli/readOptions')
+const undoRenames = require('./rename/undoRenames')
+const renameFiles = require('./rename/renameFiles')
+const collectFiles = require('./files/collectFiles')
+const watchFolders = require('./rename/watchFolders')
+const { readTemplate } = require('./naming/templateName')
+const { printTemplates } = require('./cli/templateCommands')
+const { readVision, chooseModel } = require('./models/chooseModel')
+const { printSettings, printProvider } = require('./cli/printSettings')
+const { removeMedia, printSkipped, printWarnings } = require('./cli/printNotes')
 
-    if (!inputPath) {
-      console.log('🔴 Please provide a file or folder path')
-      process.exit(1)
-    }
+const localProviders = ['ollama', 'lm-studio']
 
-    await processPath({ ...config, inputPath })
-  } catch (err) {
-    console.log(err.message)
+// The model of --model, or the one picked from the provider's list
+const resolveModel = async ({ settings }) => {
+  const { model, apiKey, baseURL, provider } = settings
+  if (model) {
+    const canReadImages = await readVision({ model, apiKey, baseURL, provider })
+    return { model, canReadImages }
   }
+
+  const picked = await chooseModel({ apiKey, baseURL, provider })
+  if (localProviders.includes(provider)) {
+    console.log(`⚪ Available models: ${picked.names.join(', ')}`)
+  }
+  return picked
 }
 
-main()
+// --watch watches folders, a file given is a mistake
+const readFolders = async ({ paths }) => {
+  const folders = []
+  for (const item of paths) {
+    const stats = await fs.stat(item).catch(() => null)
+    if (!stats?.isDirectory()) {
+      throw new Error(`--watch needs folders, ${item} is not one`)
+    }
+    folders.push(path.resolve(item))
+  }
+  return folders
+}
+
+const main = async () => {
+  const { run, paths, settings } = await readOptions()
+
+  if (run.undo !== undefined) {
+    await undoRenames({ logPath: run.undo })
+    return
+  }
+
+  if (run.templates) {
+    printTemplates({ savedTemplates: settings.savedTemplates })
+    return
+  }
+
+  if (!paths.length) {
+    if (run.onlyCommand) return
+    console.log('🔴 Please provide a file or folder path')
+    console.log('Run "ai-renamer --help" to see the options')
+    process.exitCode = 1
+    return
+  }
+
+  const naming = readTemplate({
+    value: settings.template,
+    dateFormat: settings.dateFormat,
+    savedTemplates: settings.savedTemplates
+  })
+  const needsAi = !naming.template || naming.fields.length > 0
+  const readsContent = needsAi && settings.source !== 'filename'
+  const folders = run.watch ? await readFolders({ paths }) : null
+
+  // Watch mode renames only new files, the ones there are not collected
+  let collected = { files: [], missing: [], unsupported: [] }
+  if (!run.watch) {
+    collected = await collectFiles({
+      paths,
+      patterns: run.patterns,
+      includeSubdirectories: settings.includeSubdirectories
+    })
+  }
+
+  let canReadImages = null
+  if (needsAi) {
+    printProvider({ settings })
+    if (run.watch || collected.files.length) {
+      const resolved = await resolveModel({ settings })
+      settings.model = resolved.model
+      canReadImages = resolved.canReadImages
+    }
+  }
+
+  printSettings({ run, naming, needsAi, settings })
+  printSkipped(collected)
+
+  const files = readsContent
+    ? await removeMedia({ watch: run.watch, files: collected.files })
+    : collected.files
+  if (readsContent) printWarnings({ files, settings, canReadImages })
+
+  console.log('--------------------------------------------------')
+  if (run.watch) {
+    await watchFolders({ run, naming, folders, settings, canReadImages })
+    return
+  }
+
+  if (!files.length) {
+    console.log('🟡 No files to rename')
+    return
+  }
+  await renameFiles({ run, files, naming, settings, canReadImages })
+}
+
+main().catch(err => {
+  console.log(`🔴 ${err.message}`)
+  process.exitCode = 1
+})
