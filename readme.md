@@ -444,11 +444,37 @@ pnpm test
 pnpm lint
 ```
 
-The tests make sample files of every kind and run the CLI against a fake Ollama and OpenAI server, so they need no model. They need ffmpeg.
+The tests use Node's own test runner (`node:test`) and coverage, no other test tools. They make sample files of every kind and run the CLI against a fake Ollama and OpenAI server, so they need no model, only ffmpeg. `pnpm test` fails when less than 100% of the lines and functions or less than 85% of the branches are covered.
 
 ## Contribution
 
-Feel free to contribute. Open a new [issue](https://github.com/ozgrozer/ai-renamer/issues), or make a [pull request](https://github.com/ozgrozer/ai-renamer/pulls).
+Feel free to contribute. Open a new [issue](https://github.com/ozgrozer/ai-renamer/issues), or make a [pull request](https://github.com/ozgrozer/ai-renamer/pulls). A pull request is merged when its code follows the style of this project and `pnpm lint` and `pnpm test` pass.
+
+- Use pnpm, not npm or yarn
+- Write [JavaScript Standard Style](https://standardjs.com): no semicolons, single quotes and 2 spaces. `pnpm lint` checks it
+- Write plain JavaScript with `require` and `module.exports`, no TypeScript
+- Keep lines in stairs order: narrow lines on top and wide lines at the bottom. This goes for `require` lines (and the names in their braces), object keys, destructured parameters and JSX props. Single lines come first by their length, then the lines that take more than one line, and a blank line starts a new group. Never reorder arrays, function arguments, statements or objects whose order matters, like the ones read with `Object.keys`
+
+  ```js
+  const path = require('path')
+  const fs = require('fs').promises
+
+  const readPdf = require('./read-pdf')
+  const { formatTags, probeMedia } = require('./ffmpeg')
+  ```
+
+- Write functions as consts with arrow functions, and give a new function one object parameter, so its arguments are named
+
+  ```js
+  const renameFile = async ({ filePath, newPath }) => {}
+  ```
+
+- Name files in kebab-case, like `read-image.js`, and put them in the folder of their job: `cli`, `files`, `convert`, `models`, `naming` or `rename`. Only `index.js` stays in `src`
+- Keep files under 500 lines, a new feature goes in a new file
+- Use `console.log` for every message, not `console.error`
+- Write comments that say why the code does what it does, in plain words
+- Add tests for every change in `test`, so the coverage stays at 100%. Use the fake server in `test/helpers`, never a real model or the internet
+- Write short commit messages like "Add progress bar" or "Fix brackets"
 
 ## License
 
