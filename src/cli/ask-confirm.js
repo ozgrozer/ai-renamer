@@ -15,13 +15,17 @@ const answers = {
 /*
   Asks before each rename for --confirm: yes (the default), no, all (yes
   to this and every rename after it) or quit. Lines that come before a
-  question are kept, so answers can be piped in. Ctrl+C stops the run
+  question are kept, so answers can be piped in. Ctrl+C stops the run.
+  The tests give their own input and output
 */
-const createConfirm = () => {
+const createConfirm = ({
+  input = process.stdin,
+  output = process.stdout
+} = {}) => {
   const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-    terminal: Boolean(process.stdin.isTTY)
+    input,
+    output,
+    terminal: Boolean(input.isTTY)
   })
   const lines = []
   let waiting = null
@@ -54,13 +58,13 @@ const createConfirm = () => {
 
   const ask = async ({ question }) => {
     while (true) {
-      process.stdout.write(`${question} [Y]es, [n]o, [a]ll, [q]uit: `)
+      output.write(`${question} [Y]es, [n]o, [a]ll, [q]uit: `)
       const reply = await readLine()
       if (reply === null) {
-        process.stdout.write('\n')
+        output.write('\n')
         return 'quit'
       }
-      if (!process.stdin.isTTY) process.stdout.write(`${reply}\n`)
+      if (!input.isTTY) output.write(`${reply}\n`)
 
       const answer = answers[reply.trim().toLowerCase()]
       if (answer) return answer
