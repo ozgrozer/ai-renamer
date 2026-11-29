@@ -51,6 +51,7 @@ const renameOne = async ({ file, step, session, timeLeft }) => {
 
   if (run.dryRun) {
     session.plannedPaths.add(toKey({ filePath: plan.newPath }))
+    await session.plan.add({ oldPath: file.filePath, newPath: plan.newPath })
     counts.renamed += 1
     console.log(`🔵 ${step} Would rename: ${oldName} to ${newName}${timing()}`)
     return {}

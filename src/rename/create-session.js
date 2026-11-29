@@ -1,8 +1,8 @@
 const formatCount = require('../cli/format-count')
 const createConfirm = require('../cli/ask-confirm')
 const { formatDuration } = require('./format-time')
-const { createRenameLog } = require('./rename-log')
 const createTranscriber = require('./create-transcriber')
+const { plansFolder, createRenameLog } = require('./rename-log')
 
 const divider = '--------------------------------------------------'
 
@@ -25,7 +25,9 @@ const createSession = ({ run, naming, settings, canReadImages }) => {
     askEach: Boolean(confirm),
     readsImages: canReadImages,
     counts: { failed: 0, renamed: 0, skipped: 0 },
-    transcribe: createTranscriber({ settings, verbose: run.verbose })
+    transcribe: createTranscriber({ settings, verbose: run.verbose }),
+    // A dry run saves its names, so --apply can rename the files to them
+    plan: run.dryRun ? createRenameLog({ folder: plansFolder }) : null
   }
 }
 
@@ -40,6 +42,12 @@ const printSummary = ({ session }) => {
     console.log(
       `⚪ Dry run, nothing was renamed. ${files} would be renamed, ${skipped} skipped and ${failed} failed in ${time}`
     )
+    if (session.plan.getPath()) {
+      console.log(`⚪ Saved these names in ${session.plan.getPath()}`)
+      console.log(
+        '⚪ To rename the files to them without asking the AI again, run: npx ai-renamer --apply'
+      )
+    }
     return
   }
 
